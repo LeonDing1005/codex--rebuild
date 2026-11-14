@@ -1,0 +1,25 @@
+{
+  "version": "26.1111.21308",
+  "created": "2026-11-14",
+  "modifications": [
+    "zh-CN default and i18n enabled",
+    "API key Fast entry; server policy retained",
+    "client updates disabled; Linux APT repository registration removed"
+  ],
+  "sources": {
+    "linux": {
+      "file": "cache/upstream-linux-x64.deb",
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1111.21308_amd64.deb",
+      "sha256": "4b443bc557350a1b193bc2f1bae207c9ea3c9fb5d94f7c94a5d3dbaa8b552352"
+    },
+    "windows": {
+      "file": "cache/upstream-win-x64-26.1111.2228.0.msix",
+      "productId": "9plm9xgg6vks",
+      "package": "OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0.msix",
+      "updateID": "ff4d7438-37e7-44d8-a16b-3379e81da08f",
+      "revisionNumber": 1,
+      "digest": "9nTuNpSZS4W6skKlp9FFqrwgHWc=",
+      "sha256": "9af8619e929f00369a47326717f9515205a0e25dd409bc4c29af62c74c1ed898"
+    }
+  }
+}

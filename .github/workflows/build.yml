@@ -1,94 +1,22 @@
-name: Build & Release (Manual)
-
+name: Build pinned fixed packages
 on:
   workflow_dispatch:
-    inputs:
-      platform:
-        description: "Target platform"
-        required: false
-        default: "all"
-        type: choice
-        options: [all, mac, windows, linux]
-
-env:
-  NODE_VERSION: "24"
-
 jobs:
-  build-mac:
-    if: inputs.platform == 'all' || inputs.platform == 'mac'
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [x64, arm64]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-      - run: |
-          npm ci
-      - run: |
-          brew install --quiet sevenzip
-      - run: node scripts/sync-upstream.js --force --skip-win
-      - run: node scripts/patch-all.js mac-${{ matrix.arch }}
-      - run: npm run build:mac-${{ matrix.arch }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Codex-macOS-${{ matrix.arch }}
-          path: out/*.dmg
-
-  build-windows:
-    if: inputs.platform == 'all' || inputs.platform == 'windows'
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-      - run: |
-          npm ci
-      - run: |
-          choco install 7zip -y
-      - name: Add 7zz alias
-        run: |
-          Copy-Item "C:\Program Files\7-Zip\7z.exe" "C:\Program Files\7-Zip\7zz.exe"
-          echo "C:\Program Files\7-Zip" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-      - run: node scripts/sync-upstream.js --force --skip-mac
-      - run: node scripts/patch-all.js win
-      - run: npm run build:win-x64
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Codex-Windows-x64
-          path: out/*.zip
-
-  build-linux:
-    if: inputs.platform == 'all' || inputs.platform == 'linux'
+  build:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [x64, arm64]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: '24'
           cache: npm
-      - run: |
-          npm ci
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y rpm fakeroot dpkg 7zip
-      - run: node scripts/sync-upstream.js --force --skip-win
-      - run: node scripts/patch-all.js mac-${{ matrix.arch }}
-      - run: npm run build:linux-${{ matrix.arch }}
-      - uses: actions/upload-artifact@v7
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build-fixed.cjs
+      - uses: actions/upload-artifact@v4
         with:
-          name: Codex-Linux-${{ matrix.arch }}
+          name: codex-fixed-win-linux-x64
           path: |
-            out/make/deb/**/*.deb
-            out/make/rpm/**/*.rpm
-            out/make/zip/**/*.zip
+            out/fixed/*.zip
+            out/fixed/*.deb
+            out/fixed/SHA256SUMS
+            out/fixed/*-patches.json
