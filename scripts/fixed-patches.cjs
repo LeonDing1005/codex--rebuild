@@ -8,8 +8,18 @@ walk(tree,(n,parents)=>{
  if(n.type==='Property'&&['shouldIncludeUpdater','shouldIncludeSparkle','shouldIncludeWindowsUpdater','shouldIncludeWindowsMsixUpdater','shouldIncludeLinuxPackageUpdater'].includes(n.key.name)&&n.value.type==='ArrowFunctionExpression'){edits.push([n.value.body.start,n.value.body.end,'false']);counts.updater++;}
  if(n.type==='BinaryExpression'&&['===','!=='].includes(n.operator)){
   const lit=n.left.value==='amazonBedrock'?n.left:n.right.value==='amazonBedrock'?n.right:null;
-  const module=parents.findLast(p=>p.type==='Property'&&['ipV4','PAzX'].includes(p.key?.name));
-  if(lit&&module){const other=lit===n.left?n.right:n.left;edits.push([n.start,n.end,`(${source.slice(n.start,n.end)}${n.operator==='==='?'||':'&&'}${source.slice(other.start,other.end)}${n.operator}"apiKey")`]);counts.fast++;}
+  const gate=source.slice(parents.at(-1).start,parents.at(-1).end);
+  if(lit && ['"chatgpt"===e||"personalAccessToken"===e||"amazonBedrock"===e',
+             '"chatgpt"!==n&&"personalAccessToken"!==n&&"amazonBedrock"!==n',
+             't?.type==="chatgpt"||t?.type==="amazonBedrock"',
+             'n.account?.type==="chatgpt"||n.account?.type==="amazonBedrock"'].includes(gate)){
+   const other=lit===n.left?n.right:n.left;
+   const value=source.slice(other.start,other.end);
+   const join=n.operator==='==='?'||':'&&';
+   edits.push([n.start,n.end,`(${source.slice(n.start,n.end)}${join}${value}${n.operator}"apiKey"${join}${value}${n.operator}"apikey")`]);
+   counts.fast++;
+  }
+
  }
 });
 edits.sort((a,b)=>b[0]-a[0]);for(const [start,end,value]of edits)source=source.slice(0,start)+value+source.slice(end);

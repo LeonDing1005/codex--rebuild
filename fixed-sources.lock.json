@@ -1,6 +1,6 @@
 {
-  "version": "26.1111.21308",
-  "created": "2026-11-14",
+  "version": "26.1218.51550",
+  "created": "2026-12-24",
   "modifications": [
     "zh-CN default and i18n enabled",
     "API key Fast entry; server policy retained",
@@ -8,18 +8,18 @@
   ],
   "sources": {
     "linux": {
-      "file": "cache/upstream-linux-x64.deb",
-      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1111.21308_amd64.deb",
-      "sha256": "4b443bc557350a1b193bc2f1bae207c9ea3c9fb5d94f7c94a5d3dbaa8b552352"
+      "file": "cache/upstream-linux-26.1218.51550-x64.deb",
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1218.51550_amd64.deb",
+      "sha256": "cb236399f84e7c71f5507bf3c5f1bebed5e1d23e69c941ffd336899a00444201"
     },
     "windows": {
-      "file": "cache/upstream-win-x64-26.1111.2228.0.msix",
+      "file": "cache/upstream-win-x64-26.1218.6710.0.msix",
       "productId": "9plm9xgg6vks",
-      "package": "OpenAI.Codex_26.1111.2228.0_x64__2p2nqsd0c76g0.msix",
-      "updateID": "ff4d7438-37e7-44d8-a16b-3379e81da08f",
+      "package": "OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0.msix",
+      "updateID": "8cc1ef9e-8627-4db9-996e-73688c9a6e48",
       "revisionNumber": 1,
-      "digest": "9nTuNpSZS4W6skKlp9FFqrwgHWc=",
-      "sha256": "9af8619e929f00369a47326717f9515205a0e25dd409bc4c29af62c74c1ed898"
+      "digest": "1XzhdwzP15EUfpgJG77yOK3IynA=",
+      "sha256": "d98ac5f5b85e76103f81706838c31a6efb944c6ae358f1cfad10b2970bbdf912"
     }
   }
 }

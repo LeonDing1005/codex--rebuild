@@ -1,13 +1,13 @@
 # Codex 固定版：Windows x64 / Linux x64
 
-固定应用版本 **26.1111.21308**（2026-11-14 获取的官方底包）。Windows Store 包版本为 26.1111.2228.0。此目录是本地修改版本，并非官方发行版。
+固定应用版本 **26.1218.51550**（2026-12-24 获取的官方底包）。Windows Store 包版本为 26.1218.6710.0。此目录是本地修改版本，并非官方发行版。
 
 ## 使用
 
 产物在 `out/fixed/`：
 
-- Windows：完整解压 `Codex-fixed-26.1111.21308-windows-x64.zip`，运行 `Codex.exe`，不要只复制 exe。使用解压版，避免微软商店覆盖补丁。
-- Ubuntu/Debian x64：`sudo apt install ./Codex-fixed-26.1111.21308-linux-x64.deb`，随后从应用菜单启动 ChatGPT，或运行 `chatgpt`。需要满足官方包列出的依赖；此包不适用于所有 Linux 发行版。
+- Windows：完整解压 `Codex-fixed-26.1218.51550-windows-x64.zip`，运行 `Codex.exe`，不要只复制 exe。使用解压版，避免微软商店覆盖补丁。
+- Ubuntu/Debian x64：`sudo apt install ./Codex-fixed-26.1218.51550-linux-x64.deb`，随后从应用菜单启动 ChatGPT，或运行 `chatgpt`。需要满足官方包列出的依赖；此包不适用于所有 Linux 发行版。
 - Linux 包名为 `chatgpt-fixed`，与官方 `chatgpt` 冲突并替换，安装时 apt 会提示相关变更。保留官方文件路径和 AppArmor 集成，不添加官方 APT 更新源。
 
 ## 已加入
@@ -20,7 +20,7 @@
 
 ## 校验与测试范围
 
-`out/fixed/SHA256SUMS` 列出发布文件的 SHA-256。`*-patches.json` 列出每个修改文件和命中数。每端补丁计数为 i18n=2、默认中文=1、Fast=14、更新开关=10。
+`out/fixed/SHA256SUMS` 列出发布文件的 SHA-256。`*-patches.json` 列出每个修改文件和命中数。每端补丁计数为 i18n=4、默认中文=1、Fast=5、更新开关=15（合计 app.asar 和 webview.asar）。
 
 已对比原始与修改 ASAR 的所有资源：只允许报告中列出的 JS 改动，其余内嵌文件、链接和外置原生模块引用保持不变。修改脚本通过语法解析，并验证 Fast API Key/未知登录方式及更新开关行为。Windows 同步修正 ChatGPT.exe 内嵌的 ASAR 头部校验值；修改后的 exe 不再具备原厂有效数字签名。Linux 运行时没有检出内嵌 ASAR 头部校验值，保留原始可执行文件。
 
