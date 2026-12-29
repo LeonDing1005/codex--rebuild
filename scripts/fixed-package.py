@@ -9,18 +9,25 @@ def digest(p):
  return h.hexdigest()
 def windows():
  report=json.loads((ROOT/'out/fixed/windows-patches.json').read_text());old=report['oldHeaderHash'].encode();new=report['newHeaderHash'].encode()
- source=ROOT/'cache/upstream-win-x64-26.1111.2228.0.msix';dest=ROOT/'out/fixed/Codex-fixed-26.1111.21308-windows-x64.zip'
+ source=ROOT/'cache/upstream-win-x64-26.1218.6710.0.msix';dest=ROOT/'out/fixed/Codex-fixed-26.1218.51550-windows-x64.zip'
+ web=json.loads((ROOT/'out/fixed/windows-webview-patches.json').read_text())
  replaced=[]
  with zipfile.ZipFile(source) as z,zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as out:
   for info in z.infolist():
    if not info.filename.startswith('app/') or info.is_dir():continue
    name=info.filename[4:];data=z.read(info)
    if name=='resources/app.asar':data=(ROOT/'out/fixed/windows-app.asar').read_bytes()
+   if name=='resources/webview.asar':data=(ROOT/'out/fixed/windows-webview.asar').read_bytes()
    if '/' not in name and name.endswith(('.exe','.dll')) and old in data:
     replaced.append({'file':name,'count':data.count(old)});data=data.replace(old,new)
+   if name=='ChatGPT.exe':
+    previous=web['oldHeaderHash'].encode()
+    if data.count(previous)!=1:raise RuntimeError('Unexpected webview hash count')
+    data=data.replace(previous,web['newHeaderHash'].encode())
+    replaced.append({'file':name,'archive':'webview.asar','count':1})
    out.writestr(name,data)
   out.writestr('启动说明.txt','解压完整目录后运行 Codex.exe。默认简体中文；设置中可切换语言。Fast 仍取决于模型和服务端支持。本包关闭客户端更新，不通过微软商店安装。\n'.encode())
- if not replaced:raise RuntimeError('ASAR hash not found in runtime')
+ if not any('archive' not in item for item in replaced):raise RuntimeError('ASAR hash not found in runtime')
  print(json.dumps({'artifact':str(dest),'sha256':digest(dest),'integrity':replaced},ensure_ascii=False))
 def ar_members(path):
  with open(path,'rb') as f:
@@ -33,9 +40,10 @@ def linux():
  import shutil,gzip,time
  report=json.loads((ROOT/'out/fixed/linux-patches.json').read_text());root=ROOT/'cache/linux-extract';data=root/'data';control=root/'fixed-control';control.mkdir(exist_ok=True)
  shutil.copyfile(ROOT/'out/fixed/linux-app.asar',data/'usr/lib/chatgpt/resources/app.asar')
+ shutil.copyfile(ROOT/'out/fixed/linux-webview.asar',data/'usr/lib/chatgpt/resources/webview.asar')
  exe=data/'usr/lib/chatgpt/ChatGPT';b=exe.read_bytes();old=report['oldHeaderHash'].encode();new=report['newHeaderHash'].encode();count=b.count(old)
  if count:exe.write_bytes(b.replace(old,new))
- content=(root/'control/control').read_text().replace('Package: chatgpt\n','Package: chatgpt-fixed\n').replace('Version: 26.1111.21308\n','Version: 26.1111.21308-fixed1\n').replace('Maintainer: OpenAI <support@openai.com>','Maintainer: Local fixed build <local@localhost>')
+ content=(root/'control/control').read_text().replace('Package: chatgpt\n','Package: chatgpt-fixed\n').replace('Version: 26.1218.51550\n','Version: 26.1218.51550-fixed1\n').replace('Maintainer: OpenAI <support@openai.com>','Maintainer: Local fixed build <local@localhost>')
  content+='Conflicts: chatgpt\nReplaces: chatgpt\n'
  (control/'control').write_text(content)
  shutil.copyfile(root/'control/conffiles',control/'conffiles')
@@ -50,7 +58,7 @@ def linux():
    t.add(source,arcname='.',filter=normalize)
  control_tar=ROOT/'out/fixed/control.tar.gz';data_tar=ROOT/'out/fixed/data.tar.gz'
  tar_tree(control,control_tar);tar_tree(data,data_tar)
- dest=ROOT/'out/fixed/Codex-fixed-26.1111.21308-linux-x64.deb'
+ dest=ROOT/'out/fixed/Codex-fixed-26.1218.51550-linux-x64.deb'
  with open(dest,'wb') as f:
   f.write(b'!<arch>\n')
   for name,path in [('debian-binary',None),('control.tar.gz',control_tar),('data.tar.gz',data_tar)]:
@@ -65,11 +73,12 @@ if __name__=='__main__':
  if sys.argv[1]=='windows':windows()
  elif sys.argv[1]=='linux':linux()
  elif sys.argv[1]=='extract-windows':
-  with zipfile.ZipFile(ROOT/'cache/upstream-win-x64-26.1111.2228.0.msix') as z:
+  with zipfile.ZipFile(ROOT/'cache/upstream-win-x64-26.1218.6710.0.msix') as z:
    z.extract('app/resources/app.asar',ROOT/'cache/win-extract')
+   z.extract('app/resources/webview.asar',ROOT/'cache/win-extract')
  elif sys.argv[1]=='extract-linux':
   root=ROOT/'cache/linux-extract';root.mkdir(exist_ok=True)
-  for name,data in ar_members(ROOT/'cache/upstream-linux-x64.deb'):
+  for name,data in ar_members(ROOT/'cache/upstream-linux-26.1218.51550-x64.deb'):
    if name.startswith('control.tar') or name.startswith('data.tar'):
     target=root/('control' if name.startswith('control') else 'data');target.mkdir(exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(data)) as t:

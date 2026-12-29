@@ -6,6 +6,11 @@ for(const [p,e]of original.files){const f=fixed.files.get(p);if(e.unpacked||e.li
 console.log(JSON.stringify({verifiedPackedFiles:verified,modifiedFiles:changed.size,counts:report.counts}));
 // Evaluate the actual transformed login gates for both accepted and rejected providers.
 const {patch}=require('./fixed-patches.cjs');
-for(const [module,expr]of [['ipV4','value==="amazonBedrock"'],['PAzX','value!=="amazonBedrock"']]){const src=`const modules={${module}(){return ${expr}}}`;const out=patch(src).source;const result=Function('value',out+`;return modules.${module}()`)('apiKey');assert.equal(result,module==='ipV4');assert.equal(Function('value',out+`;return modules.${module}()` )('unknown'),module!=='ipV4');}
+for(const value of ['apiKey','apikey','chatgpt','unknown']){
+ const yes=patch('"chatgpt"===e||"personalAccessToken"===e||"amazonBedrock"===e').source;
+ const no=patch('"chatgpt"!==n&&"personalAccessToken"!==n&&"amazonBedrock"!==n').source;
+ assert.equal(Function('e','return '+yes)(value),value!=='unknown');
+ assert.equal(Function('n','return '+no)(value),value==='unknown');
+}
 assert.match(patch('const x={shouldIncludeUpdater:(e,t)=>someUnknownFunction(e,t)}').source,/=>false/);
 console.log('Provider gates and updater behavior passed');
